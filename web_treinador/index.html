@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auto-Treinador Web YOLO12 — Praças Públicas</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --blue: #38bdf8;
+    --red: #ef4444;
+    --violet: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .badge { background: var(--panel2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+  .badge b { color: var(--text); }
+  .badge.gpu { border-color: #16a34a; color: #86efac; }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.15); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-green { background: #16a34a; border-color: #22c55e; color: #fff; }
+  .btn-blue { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn-amber { background: #d97706; border-color: #f59e0b; color: #fff; }
+  .btn-violet { background: #6d28d9; border-color: #8b5cf6; color: #fff; }
+  .btn-red { background: #b91c1c; border-color: #ef4444; color: #fff; }
+
+  #trainBanner {
+    display: none; background: #1e1b4b; border-bottom: 1px solid #4c1d95;
+    padding: 8px 18px; font-size: 13px; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .pbar { flex: 1; max-width: 360px; height: 8px; background: #312e81; border-radius: 99px; overflow: hidden; }
+  .pbar > div { height: 100%; background: var(--violet); width: 0%; transition: width 0.3s; }
+
+  main { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .side-box { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .side-box h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+
+  .dropzone {
+    border: 2px dashed var(--border); border-radius: 9px; padding: 14px 10px;
+    text-align: center; font-size: 12.5px; color: var(--muted); cursor: pointer; transition: 0.15s;
+  }
+  .dropzone.drag, .dropzone:hover { border-color: var(--blue); color: var(--text); background: rgba(56, 189, 248, 0.07); }
+
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row select, .row input[type="number"], .toolbar input[type="number"] {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 13px;
+  }
+
+  .queue-progress { font-size: 12px; color: #bae6fd; background: #0c4a6e; padding: 7px 9px; border-radius: 6px; display: none; }
+
+  .item-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 7px; background: rgba(15, 23, 42, 0.55);
+    border: 1px solid transparent; cursor: pointer; font-size: 12.5px;
+  }
+  .item:hover { border-color: var(--border); }
+  .item.active { border-color: var(--blue); background: rgba(56, 189, 248, 0.12); }
+  .item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .pill.pending { background: #334155; color: #cbd5e1; }
+  .pill.hunting { background: #0369a1; color: #e0f2fe; }
+  .pill.review { background: #b45309; color: #fef3c7; }
+  .pill.approved { background: #15803d; color: #dcfce7; }
+
+  section.workspace { display: flex; flex-direction: column; min-height: 0; background: #0b1120; }
+  .toolbar {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .target-group {
+    display: flex; align-items: center; gap: 8px; background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.4); padding: 5px 10px; border-radius: 8px;
+  }
+  .target-group label { font-size: 12.5px; font-weight: 600; color: #fde68a; }
+  .target-group input { width: 68px; text-align: center; font-weight: 700; }
+
+  .canvas-wrap {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; user-select: none;
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  canvas.panning { cursor: grabbing !important; }
+  .empty-msg { color: var(--muted); text-align: center; max-width: 480px; line-height: 1.6; font-size: 14px; padding: 16px; }
+
+  .statusbar {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 16px; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .legend { display: flex; align-items: center; gap: 14px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Auto-Treinador Web YOLO12</h1>
+    <span class="badge gpu" id="gpuBadge">Carregando GPU...</span>
+    <span class="badge" id="modelBadge">Modelo: ...</span>
+    <span class="badge" id="datasetBadge">Dataset: ...</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn-green" onclick="approveAllReady()" title="Salva no dataset todas as fotos da fila que já foram detectadas">Aprovar Prontas em Lote</button>
+    <button class="btn-violet" id="btnTrain" onclick="startTraining()">Treinar YOLO12 com Dataset Completo</button>
+  </div>
+</header>
+
+<div id="trainBanner">
+  <span id="trainMsg">Preparando treinamento...</span>
+  <div class="pbar"><div id="trainBar"></div></div>
+</div>
+
+<main>
+  <aside>
+    <div class="side-box">
+      <h2>1. Adicionar Imagens</h2>
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <b>Arraste fotos (.jpg / .png) aqui</b><br/>ou clique para selecionar do computador
+        <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="uploadFiles(this.files)" />
+      </div>
+      <div class="row">
+        <button style="flex:1" onclick="importRaw()">+ Puxar inéditas de imagens_brutas</button>
+      </div>
+      <div class="row">
+        <select id="videoSelect" style="flex:1"><option value="">Extrair de vídeo...</option></select>
+        <button onclick="extractVideo()">+25 frames</button>
+      </div>
+    </div>
+
+    <div class="side-box">
+      <h2>2. Rodar Fila Uma por Uma</h2>
+      <div class="row" style="justify-content:space-between; font-size:12px; color:var(--muted);">
+        <span>Sensibilidade automática: <b id="confVal" style="color:var(--text)">38%</b></span>
+        <input type="range" id="confSlider" min="15" max="75" value="38" oninput="document.getElementById('confVal').textContent=this.value+'%'" />
+      </div>
+      <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="deepCheck" />
+        Forçar Busca Profunda em todas (3x3 + CLAHE + Sombra/Gamma)
+      </label>
+      <div class="row">
+        <button class="btn-blue" style="flex:1" id="btnRunBatch" onclick="runBatch(false)">Detectar Pendentes</button>
+        <button onclick="runBatch(true)" title="Reprocessar também as já em revisão">Re-rodar</button>
+        <button class="btn-red" id="btnStopBatch" style="display:none" onclick="stopBatch()">Parar</button>
+      </div>
+      <div class="queue-progress" id="queueProgress"></div>
+    </div>
+
+    <div class="row" style="padding:8px 12px 0; justify-content:space-between; font-size:12px; color:var(--muted);">
+      <span id="queueCounter">Fila: 0 imagens</span>
+      <a href="#" style="color:var(--muted)" onclick="clearApproved();return false;">Limpar aprovadas da lista</a>
+    </div>
+    <div class="item-list" id="itemList"></div>
+  </aside>
+
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="row" style="gap:8px;">
+        <button onclick="stepItem(-1)" title="Atalho: Seta Esquerda">&larr;</button>
+        <b id="curTitle" style="font-size:13.5px; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Nenhuma imagem selecionada</b>
+        <button onclick="stepItem(1)" title="Atalho: Seta Direita">&rarr;</button>
+      </div>
+
+      <div class="target-group">
+        <label for="expectedInput">Quantas pessoas na foto?</label>
+        <input type="number" id="expectedInput" min="0" max="200" placeholder="Auto"
+               onkeydown="if(event.key==='Enter') huntCurrentWithTarget()" />
+        <button class="btn-amber" id="btnHuntOne" onclick="huntCurrentWithTarget()">Caçar c/ Filtros &amp; Zoom</button>
+      </div>
+
+      <div class="row" style="gap:8px;">
+        <button id="zoomBadge" onclick="resetZoom()" title="Clique (ou aperte 0) para voltar ao zoom 100%">Zoom: 100%</button>
+        <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;" title="Apenas clareia a visualização na tela para ajudar você a enxergar pessoas nas sombras">
+          <input type="checkbox" id="brightView" onchange="drawCanvas()" /> Clarear sombras
+        </label>
+        <button onclick="deleteSelectedBox()" title="Atalho: Delete ou Clique Direito na caixa">Apagar Caixa</button>
+        <button class="btn-green" id="btnApprove" onclick="approveCurrent()" title="Atalho: Barra de Espaço">Aprovar e Próxima (Espaço)</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="empty-msg" id="emptyMsg">
+        Arraste imagens na barra à esquerda ou clique em <b>"+ Puxar inéditas de imagens_brutas"</b>.<br/><br/>
+        <b>Dica:</b> Use o <b>Scroll do Mouse</b> para dar zoom lá no fundo! Para mover a imagem ampliada, segure a <b>rodinha do mouse</b> (ou <b>Shift + arrastar</b>).
+      </div>
+      <canvas id="canvas" style="display:none"></canvas>
+    </div>
+
+    <div class="statusbar">
+      <div class="legend">
+        <span><i class="dot" style="background:#22c55e"></i>Confiança Alta</span>
+        <span><i class="dot" style="background:#f59e0b"></i>Resgatada por Filtro/Meta N</span>
+        <span><i class="dot" style="background:#38bdf8"></i>Manual / Editada</span>
+        <span>| <b>Scroll:</b> zoom &bull; <b>Botão do meio (ou Shift+arrastar):</b> mover tela &bull; <b>Arrastar:</b> caixa &bull; <b>Clique direito:</b> apagar</span>
+      </div>
+      <span id="passesInfo"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+let items = [];
+let currentId = null;
+let currentItem = null;
+let loadedImg = null;
+let selectedIdx = -1;
+let dragMode = null; // 'new' | 'move' | 'nw' | 'ne' | 'sw' | 'se' | 'pan'
+let dragStart = {x: 0, y: 0, sx: 0, sy: 0};
+let origBox = null;
+
+// Estado de Zoom & Pan (1.0 = ajustado à tela)
+let zoomFactor = 1.0;
+let fitScale = 1.0;
+let panX = 0;
+let panY = 0;
+let panOrigin = {x: 0, y: 0};
+
+const canvasWrap = document.getElementById('canvasWrap');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+async function api(path, body = null) {
+  const opts = body !== null
+    ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}
+    : {method: 'GET'};
+  const r = await fetch(path, opts);
+  return await r.json();
+}
+
+async function refreshState() {
+  try {
+    const st = await api('/api/state');
+    items = st.items || [];
+    document.getElementById('gpuBadge').innerHTML = `GPU: <b>${st.counts.device}</b>`;
+    document.getElementById('modelBadge').innerHTML = `Modelo: <b>${st.counts.active_model}</b>`;
+    document.getElementById('datasetBadge').innerHTML =
+      `Dataset Salvo: <b>${st.counts.total_annotated_dataset}</b> fotos (CVAT: ${st.counts.cvat_or_other} | Web: ${st.counts.web_approved})`;
+
+    const vsel = document.getElementById('videoSelect');
+    if (vsel.options.length <= 1 && st.counts.videos.length) {
+      st.counts.videos.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v; vsel.appendChild(o);
+      });
+    }
+
+    // Fila em execução
+    const q = st.queue;
+    const qp = document.getElementById('queueProgress');
+    document.getElementById('btnStopBatch').style.display = q.running ? 'inline-block' : 'none';
+    document.getElementById('btnRunBatch').disabled = q.running;
+    if (q.running) {
+      qp.style.display = 'block';
+      qp.innerHTML = `Processando <b>${q.done}/${q.total}</b> (${q.current_id || ''})<br/><small>${q.current_stage || ''}</small>`;
+    } else {
+      qp.style.display = 'none';
+    }
+
+    // Treinamento
+    const tr = st.train;
+    const tb = document.getElementById('trainBanner');
+    document.getElementById('btnTrain').disabled = tr.running;
+    if (tr.running || tr.phase === 'done' || tr.phase === 'error') {
+      tb.style.display = 'flex';
+      document.getElementById('trainMsg').textContent = tr.message;
+      const pct = tr.total_epochs ? Math.min(100, Math.round(100 * tr.epoch / tr.total_epochs)) : 0;
+      document.getElementById('trainBar').style.width = pct + '%';
+    }
+
+    renderList();
+    // Se o item aberto acabou de terminar de ser caçado na fila, recarrega suas caixas
+    if (currentId) {
+      const lite = items.find(x => x.id === currentId);
+      if (lite && currentItem && (lite.status !== currentItem.status || (q.running && lite.num_boxes !== currentItem.boxes.length))) {
+        await selectItem(currentId, false);
+      }
+    } else if (items.length > 0) {
+      await selectItem(items[0].id, true);
+    }
+  } catch (e) { console.error(e); }
+}
+
+function renderList() {
+  document.getElementById('queueCounter').textContent = `Fila: ${items.length} imagens`;
+  const box = document.getElementById('itemList');
+  const labels = {pending: 'Pendente', hunting: 'Caçando...', review: 'Revisar', approved: 'Aprovada ✓'};
+  box.innerHTML = items.map(it => {
+    const expTxt = (it.expected_count !== null && it.expected_count !== undefined) ? ` [meta:${it.expected_count}]` : '';
+    return `<div class="item ${it.id === currentId ? 'active' : ''}" onclick="selectItem('${it.id}', true)">
+      <span class="name" title="${it.orig_name}">${it.orig_name}${expTxt}</span>
+      <span class="pill ${it.status}">${labels[it.status] || it.status} (${it.num_boxes})</span>
+    </div>`;
+  }).join('');
+}
+
+async function selectItem(id, reloadImg = true) {
+  currentId = id;
+  selectedIdx = -1;
+  const full = await api(`/api/item/${encodeURIComponent(id)}`);
+  if (full.error) return;
+  currentItem = full;
+  document.getElementById('curTitle').textContent = `${full.orig_name} (${full.boxes.length} pessoas)`;
+  document.getElementById('expectedInput').value = (full.expected_count !== null && full.expected_count !== undefined) ? full.expected_count : '';
+  document.getElementById('passesInfo').textContent = full.passes_used && full.passes_used.length
+    ? `Estágios aplicados: ${full.passes_used.join(' + ')}`
+    : 'Ainda não processada (clique em Caçar ou Detectar Pendentes)';
+  renderList();
+
+  if (reloadImg || !loadedImg || loadedImg._itemId !== id) {
+    const img = new Image();
+    img._itemId = id;
+    img.onload = () => {
+      loadedImg = img;
+      document.getElementById('emptyMsg').style.display = 'none';
+      canvas.style.display = 'block';
+      resetZoom();
+    };
+    img.src = `/api/image/${encodeURIComponent(id)}`;
+  } else {
+    drawCanvas();
+  }
+}
+
+function syncCanvasResolution() {
+  if (!loadedImg) return 1;
+  const r = canvasWrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.max(100, Math.floor(r.width * dpr));
+  const ch = Math.max(100, Math.floor(r.height * dpr));
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw;
+    canvas.height = ch;
+  }
+  const pad = 16;
+  fitScale = Math.min((r.width - pad * 2) / loadedImg.naturalWidth, (r.height - pad * 2) / loadedImg.naturalHeight);
+  fitScale = Math.max(0.05, fitScale);
+  return dpr;
+}
+
+function resetZoom() {
+  if (!loadedImg) return;
+  syncCanvasResolution();
+  const r = canvasWrap.getBoundingClientRect();
+  zoomFactor = 1.0;
+  panX = (r.width - loadedImg.naturalWidth * fitScale) / 2;
+  panY = (r.height - loadedImg.naturalHeight * fitScale) / 2;
+  updateZoomBadge();
+  drawCanvas();
+}
+
+function clampPan() {
+  if (!loadedImg) return;
+  const r = canvasWrap.getBoundingClientRect();
+  const s = fitScale * zoomFactor;
+  const iw = loadedImg.naturalWidth * s;
+  const ih = loadedImg.naturalHeight * s;
+  if (zoomFactor <= 1.001) {
+    panX = (r.width - iw) / 2;
+    panY = (r.height - ih) / 2;
+  } else {
+    const margin = 80;
+    panX = Math.min(r.width - margin, Math.max(margin - iw, panX));
+    panY = Math.min(r.height - margin, Math.max(margin - ih, panY));
+  }
+}
+
+function updateZoomBadge() {
+  const b = document.getElementById('zoomBadge');
+  if (b) b.textContent = `Zoom: ${Math.round(zoomFactor * 100)}%`;
+}
+
+window.addEventListener('resize', () => { if (loadedImg) { syncCanvasResolution(); clampPan(); drawCanvas(); } });
+
+function drawCanvas() {
+  if (!loadedImg || !currentItem) return;
+  const dpr = syncCanvasResolution();
+  const effScale = fitScale * zoomFactor;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Transforma para o espaço da imagem original com DPI nativo do monitor
+  ctx.setTransform(effScale * dpr, 0, 0, effScale * dpr, panX * dpr, panY * dpr);
+  ctx.imageSmoothingEnabled = (effScale < 2.2);
+
+  ctx.save();
+  ctx.filter = document.getElementById('brightView').checked ? 'brightness(1.38) contrast(1.18)' : 'none';
+  ctx.drawImage(loadedImg, 0, 0);
+  ctx.restore();
+
+  // Espessura inversa ao zoom: mesmo dando 10x de zoom no fundo, as linhas ficam finas e nítidas na tela!
+  const px = 1.0 / effScale;
+  currentItem.boxes.forEach((b, idx) => {
+    const isSel = idx === selectedIdx;
+    let color = '#22c55e';
+    if (b.tier === 'busca_extra') color = '#f59e0b';
+    if (b.tier === 'manual') color = '#38bdf8';
+    if (isSel) color = '#ffffff';
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.lineWidth = 3.6 * px;
+    if (b.tier === 'busca_extra' && !isSel) ctx.setLineDash([7 * px, 4 * px]);
+    ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.0 * px;
+    ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+    ctx.setLineDash([]);
+
+    const pct = b.tier === 'manual' ? 'Manual' : `${Math.round((b.conf || b.score || 1) * 100)}%`;
+    const tag = `#${idx + 1} ${pct}`;
+    ctx.font = `bold ${(12 * px).toFixed(2)}px sans-serif`;
+    const tw = ctx.measureText(tag).width;
+    const th = 15 * px;
+    const ty = Math.max(th + 2 * px, b.y1);
+    ctx.fillStyle = color;
+    ctx.fillRect(b.x1, ty - th, tw + 8 * px, th);
+    ctx.fillStyle = '#000';
+    ctx.fillText(tag, b.x1 + 4 * px, ty - 3.5 * px);
+
+    if (isSel) {
+      const hs = 5 * px;
+      ctx.fillStyle = '#38bdf8';
+      [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2]].forEach(([hx, hy]) => {
+        ctx.fillRect(hx - hs, hy - hs, hs * 2, hs * 2);
+      });
+    }
+    ctx.restore();
+  });
+  document.getElementById('curTitle').textContent = `${currentItem.orig_name} (${currentItem.boxes.length} pessoas)`;
+}
+
+function canvasCoords(evt) {
+  const r = canvasWrap.getBoundingClientRect();
+  const sx = evt.clientX - r.left;
+  const sy = evt.clientY - r.top;
+  const effScale = fitScale * zoomFactor;
+  return {
+    x: (sx - panX) / effScale,
+    y: (sy - panY) / effScale,
+    sx, sy,
+    tol: 9 / effScale,
+  };
+}
+
+// Zoom com Scroll do Mouse centralizado no cursor!
+canvasWrap.addEventListener('wheel', e => {
+  if (!loadedImg || !currentItem) return;
+  e.preventDefault();
+  const r = canvasWrap.getBoundingClientRect();
+  const mx = e.clientX - r.left;
+  const my = e.clientY - r.top;
+  const oldScale = fitScale * zoomFactor;
+  const imgX = (mx - panX) / oldScale;
+  const imgY = (my - panY) / oldScale;
+
+  const factor = e.deltaY < 0 ? 1.22 : (1 / 1.22);
+  zoomFactor = Math.min(14.0, Math.max(1.0, zoomFactor * factor));
+  const newScale = fitScale * zoomFactor;
+  panX = mx - imgX * newScale;
+  panY = my - imgY * newScale;
+  clampPan();
+  updateZoomBadge();
+  drawCanvas();
+}, {passive: false});
+
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (!currentItem) return;
+  const p = canvasCoords(e);
+  const hit = findBoxAt(p.x, p.y);
+  if (hit >= 0) {
+    currentItem.boxes.splice(hit, 1);
+    selectedIdx = -1;
+    drawCanvas();
+    persistDraft();
+  }
+});
+
+function findBoxAt(x, y) {
+  for (let i = currentItem.boxes.length - 1; i >= 0; i--) {
+    const b = currentItem.boxes[i];
+    if (x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2) return i;
+  }
+  return -1;
+}
+
+canvas.addEventListener('mousedown', e => {
+  if (!currentItem || !loadedImg) return;
+  // Botão do meio (scroll clicado) OU Shift/Alt + botão esquerdo => arrastar a tela (Pan)
+  if (e.button === 1 || (e.button === 0 && (e.shiftKey || e.altKey))) {
+    e.preventDefault();
+    dragMode = 'pan';
+    dragStart = {sx: e.clientX, sy: e.clientY};
+    panOrigin = {x: panX, y: panY};
+    canvas.classList.add('panning');
+    return;
+  }
+  if (e.button !== 0) return;
+  const p = canvasCoords(e);
+  const W = loadedImg.naturalWidth, H = loadedImg.naturalHeight;
+  dragStart = p;
+
+  if (selectedIdx >= 0 && currentItem.boxes[selectedIdx]) {
+    const b = currentItem.boxes[selectedIdx];
+    const corners = [['nw', b.x1, b.y1], ['ne', b.x2, b.y1], ['sw', b.x1, b.y2], ['se', b.x2, b.y2]];
+    for (const [name, cx, cy] of corners) {
+      if (Math.hypot(p.x - cx, p.y - cy) <= p.tol) {
+        dragMode = name; origBox = {...b}; return;
+      }
+    }
+  }
+
+  const hit = findBoxAt(p.x, p.y);
+  if (hit >= 0) {
+    selectedIdx = hit;
+    dragMode = 'move';
+    origBox = {...currentItem.boxes[hit]};
+    drawCanvas();
+  } else if (p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H) {
+    const nb = {x1: p.x, y1: p.y, x2: p.x + 1, y2: p.y + 1, conf: 1.0, score: 1.0, tier: 'manual'};
+    currentItem.boxes.push(nb);
+    selectedIdx = currentItem.boxes.length - 1;
+    dragMode = 'new';
+    drawCanvas();
+  }
+});
+
+window.addEventListener('mousemove', e => {
+  if (!dragMode || !currentItem || !loadedImg) return;
+  if (dragMode === 'pan') {
+    panX = panOrigin.x + (e.clientX - dragStart.sx);
+    panY = panOrigin.y + (e.clientY - dragStart.sy);
+    clampPan();
+    drawCanvas();
+    return;
+  }
+  if (selectedIdx < 0) return;
+  const p = canvasCoords(e);
+  const b = currentItem.boxes[selectedIdx];
+  const W = loadedImg.naturalWidth, H = loadedImg.naturalHeight;
+  if (dragMode === 'new') {
+    b.x1 = Math.max(0, Math.min(dragStart.x, p.x));
+    b.y1 = Math.max(0, Math.min(dragStart.y, p.y));
+    b.x2 = Math.min(W, Math.max(dragStart.x, p.x));
+    b.y2 = Math.min(H, Math.max(dragStart.y, p.y));
+  } else if (dragMode === 'move') {
+    const dx = p.x - dragStart.x, dy = p.y - dragStart.y;
+    const bw = origBox.x2 - origBox.x1, bh = origBox.y2 - origBox.y1;
+    b.x1 = Math.max(0, Math.min(W - bw, origBox.x1 + dx));
+    b.y1 = Math.max(0, Math.min(H - bh, origBox.y1 + dy));
+    b.x2 = b.x1 + bw; b.y2 = b.y1 + bh;
+    b.tier = 'manual';
+  } else {
+    if (dragMode.includes('n')) b.y1 = Math.min(origBox.y2 - 2, Math.max(0, p.y));
+    if (dragMode.includes('s')) b.y2 = Math.max(origBox.y1 + 2, Math.min(H, p.y));
+    if (dragMode.includes('w')) b.x1 = Math.min(origBox.x2 - 2, Math.max(0, p.x));
+    if (dragMode.includes('e')) b.x2 = Math.max(origBox.x1 + 2, Math.min(W, p.x));
+    b.tier = 'manual';
+  }
+  drawCanvas();
+});
+
+window.addEventListener('mouseup', () => {
+  if (!dragMode || !currentItem) return;
+  if (dragMode === 'pan') {
+    dragMode = null;
+    canvas.classList.remove('panning');
+    return;
+  }
+  if (dragMode === 'new' && selectedIdx >= 0) {
+    const b = currentItem.boxes[selectedIdx];
+    const minPx = Math.max(3, 5 / (fitScale * zoomFactor));
+    if ((b.x2 - b.x1) < minPx || (b.y2 - b.y1) < minPx) {
+      currentItem.boxes.splice(selectedIdx, 1);
+      selectedIdx = -1;
+    }
+  }
+  dragMode = null;
+  drawCanvas();
+  persistDraft();
+});
+
+async function persistDraft() {
+  if (!currentItem) return;
+  await api('/api/save_item', {id: currentItem.id, boxes: currentItem.boxes, approve: currentItem.status === 'approved'});
+  refreshState();
+}
+
+function deleteSelectedBox() {
+  if (!currentItem || selectedIdx < 0) return;
+  currentItem.boxes.splice(selectedIdx, 1);
+  selectedIdx = -1;
+  drawCanvas();
+  persistDraft();
+}
+
+async function huntCurrentWithTarget() {
+  if (!currentItem) return;
+  const btn = document.getElementById('btnHuntOne');
+  btn.disabled = true; btn.textContent = 'Caçando...';
+  const rawExp = document.getElementById('expectedInput').value.trim();
+  const conf = parseInt(document.getElementById('confSlider').value, 10) / 100.0;
+  try {
+    const r = await api('/api/hunt_one', {
+      id: currentItem.id,
+      expected_count: rawExp === '' ? null : parseInt(rawExp, 10),
+      conf_threshold: conf,
+      deep_mode: true
+    });
+    if (r.item) {
+      currentItem = r.item;
+      selectedIdx = -1;
+      document.getElementById('passesInfo').textContent = `Estágios aplicados: ${r.item.passes_used.join(' + ')}`;
+      drawCanvas();
+      refreshState();
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = 'Caçar c/ Filtros & Zoom';
+  }
+}
+
+async function approveCurrent() {
+  if (!currentItem) return;
+  await api('/api/save_item', {id: currentItem.id, boxes: currentItem.boxes, approve: true});
+  await refreshState();
+  stepItem(1);
+}
+
+function stepItem(delta) {
+  if (!items.length) return;
+  const idx = items.findIndex(x => x.id === currentId);
+  const next = Math.max(0, Math.min(items.length - 1, idx + delta));
+  if (items[next]) selectItem(items[next].id, true);
+}
+
+async function uploadFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  const arr = [];
+  for (const f of fileList) {
+    const b64 = await new Promise(res => {
+      const rd = new FileReader();
+      rd.onload = () => res(rd.result);
+      rd.readAsDataURL(f);
+    });
+    arr.push({name: f.name, data: b64});
+  }
+  const r = await api('/api/upload', {files: arr});
+  await refreshState();
+  if (r.added && r.added.length) {
+    await selectItem(r.added[0], true);
+    runBatch(false); // já começa a detectar uma por uma automaticamente!
+  }
+}
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); uploadFiles(e.dataTransfer.files); });
+
+async function importRaw() {
+  const r = await api('/api/import_raw', {limit: 40});
+  await refreshState();
+  if (r.added === 0) alert('Nenhuma imagem inédita encontrada em dataset/imagens_brutas (todas já estão na fila ou anotadas).');
+}
+
+async function extractVideo() {
+  const v = document.getElementById('videoSelect').value;
+  if (!v) return alert('Selecione um vídeo na lista primeiro.');
+  const r = await api('/api/extract_video', {video: v, count: 25});
+  await refreshState();
+  if (r.added > 0) runBatch(false);
+}
+
+async function runBatch(rerun) {
+  const conf = parseInt(document.getElementById('confSlider').value, 10) / 100.0;
+  const deep = document.getElementById('deepCheck').checked;
+  await api('/api/hunt_batch', {conf_threshold: conf, deep_mode: deep, rerun_review: rerun});
+  refreshState();
+}
+
+async function stopBatch() { await api('/api/stop_batch', {}); refreshState(); }
+
+async function approveAllReady() {
+  const r = await api('/api/approve_all_ready', {});
+  await refreshState();
+  alert(`${r.approved} imagens foram aprovadas e salvas em dataset/anotado/web_studio/!`);
+}
+
+async function clearApproved() {
+  await api('/api/clear_approved_queue', {});
+  currentId = null; currentItem = null;
+  refreshState();
+}
+
+async function startTraining() {
+  if (!confirm('Iniciar o treinamento do YOLO12 na GPU usando todas as imagens aprovadas (CVAT + Web Studio)?\nAo terminar, modelos/yolo12_pessoas.pt será atualizado automaticamente.')) return;
+  const r = await api('/api/train', {epochs: 50, imgsz: 960, batch: 2});
+  if (!r.ok) alert(r.message);
+  refreshState();
+}
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); approveCurrent(); }
+  else if (e.code === 'ArrowRight') stepItem(1);
+  else if (e.code === 'ArrowLeft') stepItem(-1);
+  else if (e.code === 'Delete' || e.code === 'Backspace') deleteSelectedBox();
+  else if (e.key === 'r' || e.key === 'R') huntCurrentWithTarget();
+  else if (e.key === '0' || e.key === 'Escape') resetZoom();
+});
+
+refreshState();
+setInterval(refreshState, 1500);
+</script>
+</body>
+</html>
