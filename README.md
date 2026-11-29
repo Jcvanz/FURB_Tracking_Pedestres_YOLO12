@@ -101,7 +101,7 @@ Para cada vídeo processado, o pipeline gera automaticamente dentro de `resultad
 ### 🖼️ Vitrine Visual — Mapas de Fluxo e Rotas Principais (`resultados/final/`)
 
 #### Vídeo 01 — Praça / Academia ao Ar Livre, Rampa e Quadra
-<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/1#issue-6683258151" />
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/1#issue-6683258151" height="500" width="500" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_01/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_01/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_01/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_01/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_01/resumo_por_id.csv)
 
 ---
