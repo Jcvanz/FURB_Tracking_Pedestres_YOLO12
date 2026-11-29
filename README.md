@@ -98,41 +98,35 @@ Para cada vídeo processado, o pipeline gera automaticamente dentro de `resultad
 
 ---
 
-### 🖼️ Vitrine Visual — Mapas de Fluxo e Rotas Principais (`resultados/final/`)
+### 🖼️ Vitrine Visual — Mapas de Fluxo e Rotas Principais
 
 #### Vídeo 01 — Praça / Academia ao Ar Livre, Rampa e Quadra
 <img width="2077" height="1159" alt="mapa_fluxo" src="https://github.com/user-attachments/assets/89cc20d3-7358-4bd9-aa48-6fa5fa9d9755" />
-- 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_01/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_01/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_01/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_01/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_01/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 02 — Parquinho Infantil, Balanços, Mesas e Quadra
 <img width="2077" height="1159" alt="mapa_fluxo" src="https://github.com/user-attachments/assets/33acb3bc-f499-44fa-bd6b-e93b155b1213" />
-- 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_02/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_02/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_02/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_02/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_02/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 03 — Quadra Poliesportiva e Passeio Lateral
 <img width="2077" height="1159" alt="mapa_fluxo" src="https://github.com/user-attachments/assets/6c87cdb6-6acc-4d45-b39b-2d5a1a5ea25c" />
-- 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_03/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_03/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_03/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_03/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_03/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 04 — Bancos Centrais, Bicicletário, Academia e Corredor Principal
 <img width="2077" height="1159" alt="mapa_fluxo" src="https://github.com/user-attachments/assets/7101f89c-fc15-4168-9b68-8e49739d80e7" />
-- 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_04/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_04/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_04/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_04/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_04/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 05 — Arquibancada de Madeira, Pátio Colorido e Calçada Superior
 <img width="2077" height="1159" alt="mapa_fluxo" src="https://github.com/user-attachments/assets/5ed8aa4c-a014-4172-8d34-c4199b8d0cb3" />
-- 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_05/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_05/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_05/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_05/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_05/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 06 — Vista Noturna/Entardecer da Quadra e Aparelhos de Ginástica
 <img width="2077" height="1159" alt="mapa_fluxo" src="https://github.com/user-attachments/assets/bedbc897-0c7f-4735-b60b-03c38986db63" />
-- 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_06/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_06/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_06/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_06/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_06/resumo_por_id.csv)
 
 ---
 
