@@ -101,37 +101,37 @@ Para cada vídeo processado, o pipeline gera automaticamente dentro de `resultad
 ### 🖼️ Vitrine Visual — Mapas de Fluxo e Rotas Principais (`resultados/final/`)
 
 #### Vídeo 01 — Praça / Academia ao Ar Livre, Rampa e Quadra
-![Mapa de Fluxo - Vídeo 01](resultados/final/video_01/mapa_fluxo.png)
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/1#issue-6683258151" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_01/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_01/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_01/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_01/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_01/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 02 — Parquinho Infantil, Balanços, Mesas e Quadra
-![Mapa de Fluxo - Vídeo 02](resultados/final/video_02/mapa_fluxo.png)
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/2#issue-6683262530" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_02/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_02/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_02/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_02/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_02/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 03 — Quadra Poliesportiva e Passeio Lateral
-![Mapa de Fluxo - Vídeo 03](resultados/final/video_03/mapa_fluxo.png)
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/3#issue-6683267344" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_03/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_03/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_03/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_03/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_03/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 04 — Bancos Centrais, Bicicletário, Academia e Corredor Principal
-![Mapa de Fluxo - Vídeo 04](resultados/final/video_04/mapa_fluxo.png)
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/4#issue-6683272382" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_04/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_04/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_04/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_04/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_04/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 05 — Arquibancada de Madeira, Pátio Colorido e Calçada Superior
-![Mapa de Fluxo - Vídeo 05](resultados/final/video_05/mapa_fluxo.png)
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/5#issue-6683276081" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_05/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_05/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_05/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_05/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_05/resumo_por_id.csv)
 
 ---
 
 #### Vídeo 06 — Vista Noturna/Entardecer da Quadra e Aparelhos de Ginástica
-![Mapa de Fluxo - Vídeo 06](resultados/final/video_06/mapa_fluxo.png)
+<img src="https://github.com/Jcvanz/FURB_Tracking_Pedestres_YOLO12/issues/6#issue-6683281234" />
 - 📂 Artefatos: [`mapa_fluxo.png`](resultados/final/video_06/mapa_fluxo.png) · [`video_tracking.mp4`](resultados/final/video_06/video_tracking.mp4) · [`estatisticas.json`](resultados/final/video_06/estatisticas.json) · [`trajetorias.csv`](resultados/final/video_06/trajetorias.csv) · [`resumo_por_id.csv`](resultados/final/video_06/resumo_por_id.csv)
 
 ---
