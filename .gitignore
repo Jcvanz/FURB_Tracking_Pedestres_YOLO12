@@ -1,0 +1,36 @@
+# Caches do Python, Jupyter e Ultralytics
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.ultralytics/
+
+# Vídeos brutos e vídeos renderizados (ultrapassam o limite de 100 MB do GitHub)
+videos/
+video/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Datasets de treino e logs pesados de execuções intermediárias
+dataset/
+runs/
+
+# Pesos pré-treinados genéricos (baixados automaticamente se necessário)
+# Obs.: modelos/yolo12_pessoas.pt (~39 MB, treinado no projeto) FICA liberado para subir!
+/yolo12*.pt
+/yolo11*.pt
+
+# Ignora pastas de testes antigos dentro de resultados/, MAS libera resultados/final/
+# (assim os mapa_fluxo.png, estatisticas.json e resumos sobem direto pelo git push e aparecem no README!)
+resultados/*
+!resultados/final/
+
+# Ignora apenas o CSV bruto frame-a-frame (~30 MB por vídeo) para manter o repositório leve
+**/trajetorias.csv
+
+# Arquivos temporários / SO
+.DS_Store
+Thumbs.db
+*.tmp
